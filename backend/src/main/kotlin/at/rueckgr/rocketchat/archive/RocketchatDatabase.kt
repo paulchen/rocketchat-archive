@@ -58,7 +58,7 @@ class RocketchatDatabase : Logging {
         return dbMessages
     }
 
-    private fun getMessage(message: String) =
+    fun getMessage(message: String) =
         getMessagesByField(message, RocketchatMessage::_id.name).firstOrNull()
             ?: throw MongoOperationException("Not found", status = HttpStatusCode.NotFound)
 

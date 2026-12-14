@@ -20,6 +20,28 @@ class RestEndpointForBot(private val aliasService: AliasService) {
                 }
             }
             routing {
+                get("/message/{messageId}") {
+                    mongoOperation(this) {
+                        parameters {
+                            urlParameter { name = "messageId"; required = true }
+                        }
+                        result {
+                            val message = RocketchatDatabase().getMessage(parameter("messageId")!!)
+                            mapOf(
+                                "id" to message._id,
+                                "channelId" to message.rid,
+                                "message" to message.msg,
+                                "timestamp" to message.ts,
+                                "user" to mapOf(
+                                    "id" to message.u._id,
+                                    "username" to message.u.username,
+                                    "name" to message.u.name
+                                ),
+                                "reactions" to message.reactions.orEmpty().mapValues { (_, reaction) -> reaction.usernames }
+                            )
+                        }
+                    }
+                }
                 route("/user/{username}") {
                     get {
                         mongoOperation(this) {
