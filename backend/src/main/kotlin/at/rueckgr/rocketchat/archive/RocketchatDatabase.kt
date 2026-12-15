@@ -31,7 +31,7 @@ class RocketchatDatabase : Logging {
 
     fun getChannelById(channelId: String): RocketchatRoom? = Mongo.getInstance().getDatabase()
         .getCollection<RocketchatRoom>("rocketchat_room")
-        .find(and(eq(RocketchatRoom::_id.name, channelId), eq(RocketchatRoom::t.name, "c")))
+        .find(eq(RocketchatRoom::_id.name, channelId))
         .firstOrNull()
 
     fun getPageForMessage(message: String, channel: String): Int {
