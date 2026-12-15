@@ -4,7 +4,7 @@ import at.rueckgr.rocketchat.aliasservice.AliasService
 import org.apache.commons.lang3.StringUtils
 import java.time.ZonedDateTime
 
-data class RocketchatRoom(val _id: String, val t: String, val name: String?)
+data class RocketchatRoom(val _id: String, val t: String, val name: String?, val usersCount: Int)
 
 data class UserData(val _id: String, val username: String, val name: String?)
 

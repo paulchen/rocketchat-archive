@@ -95,8 +95,9 @@ class RestEndpointForBot(private val aliasService: AliasService) {
                             result {
                                 val channelId = parameter("channelId")!!
                                 val paginationParameters = RocketchatDatabase.PaginationParameters(1, 1, false)
-                                val channelName = RocketchatDatabase().getChannels().find { it.id == channelId }?.name
-                                val (messages, _) = RocketchatDatabase().getMessages(channelId, emptyList(), "", null, null, paginationParameters)
+                                val database = RocketchatDatabase()
+                                val channel = database.getChannelById(channelId)
+                                val (messages, _) = database.getMessages(channelId, emptyList(), "", null, null, paginationParameters)
 
                                 val lastActivity = when (messages.any()) {
                                     true -> messages.first().timestamp
@@ -104,8 +105,9 @@ class RestEndpointForBot(private val aliasService: AliasService) {
                                 }
                                 mapOf(
                                     "id" to channelId,
-                                    "name" to channelName,
-                                    "lastActivity" to lastActivity
+                                    "name" to channel?.name,
+                                    "lastActivity" to lastActivity,
+                                    "usersCount" to channel?.usersCount
                                 )
                             }
                         }
