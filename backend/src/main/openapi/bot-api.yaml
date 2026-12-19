@@ -1,0 +1,172 @@
+openapi: 3.0.3
+info:
+  title: Rocket.Chat Archive Bot API
+  version: 1.0.0
+paths:
+  /version:
+    get:
+      tags: [Bot]
+      operationId: getVersion
+      responses:
+        '200':
+          description: Archive and MongoDB versions
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VersionResponse' }
+  /user/{username}:
+    get:
+      tags: [Bot]
+      operationId: getUserByUsername
+      parameters:
+        - name: username
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: User details after alias resolution
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UserResponse' }
+        '404':
+          description: User not found
+          content:
+            text/plain:
+              schema: { type: string }
+  /user/id/{id}:
+    get:
+      tags: [Bot]
+      operationId: getUserById
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: User details
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UserResponse' }
+        '404':
+          description: User not found
+          content:
+            text/plain:
+              schema: { type: string }
+  /channel/{channelId}:
+    get:
+      tags: [Bot]
+      operationId: getChannel
+      parameters:
+        - name: channelId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Channel details and last activity
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ChannelResponse' }
+  /message/{messageId}:
+    get:
+      tags: [Bot]
+      operationId: getMessage
+      parameters:
+        - name: messageId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Archived message
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MessageResponse' }
+        '404':
+          description: Message not found
+          content:
+            text/plain:
+              schema: { type: string }
+components:
+  schemas:
+    VersionInfo:
+      type: object
+      required: [revision, commitMessage]
+      properties:
+        revision: { type: string }
+        commitMessage: { type: string }
+    VersionResponse:
+      type: object
+      required: [version, mongoDbVersion]
+      properties:
+        version: { $ref: '#/components/schemas/VersionInfo' }
+        mongoDbVersion: { type: string }
+    MessageAuthor:
+      type: object
+      required: [id, username, name]
+      properties:
+        id: { type: string }
+        username: { type: string }
+        name: { type: string, nullable: true }
+    MessageResponse:
+      type: object
+      required: [id, channelId, message, timestamp, user, reactions]
+      properties:
+        id: { type: string }
+        channelId: { type: string }
+        message: { type: string }
+        timestamp: { type: string, format: date-time }
+        user: { $ref: '#/components/schemas/MessageAuthor' }
+        reactions:
+          type: object
+          additionalProperties:
+            type: array
+            items: { type: string }
+    ChannelResponse:
+      type: object
+      required: [id, name, lastActivity, usersCount]
+      properties:
+        id: { type: string }
+        name: { type: string, nullable: true }
+        lastActivity: { type: string, format: date-time, nullable: true }
+        usersCount: { type: integer, nullable: true }
+    UserResponse:
+      type: object
+      required: [user]
+      properties:
+        user: { $ref: '#/components/schemas/UserDetails' }
+    UserDetails:
+      type: object
+      required: [id, username, rooms, mostRecentMessage]
+      properties:
+        id: { type: string }
+        username: { type: string }
+        rooms:
+          type: array
+          items: { type: string }
+        mostRecentMessage:
+          type: object
+          properties:
+            id: { type: string }
+            rid: { type: string }
+            rawMessage: { type: string }
+            message: { type: string }
+            timestamp: { type: string, format: date-time }
+            username: { type: string }
+            attachments:
+              type: array
+              items: { $ref: '#/components/schemas/Attachment' }
+            editedAt: { type: string, nullable: true, format: date-time }
+            editedBy: { type: string, nullable: true }
+          required: [id, rid, rawMessage, message, timestamp, username, attachments, editedAt, editedBy]
+          nullable: true
+    Attachment:
+      type: object
+      properties:
+        type: { type: string, nullable: true }
+        title: { type: string, nullable: true }
+        titleLink: { type: string, nullable: true }
+        description: { type: string, nullable: true }
+        messageLink: { type: string, nullable: true }
+      required: [type, title, titleLink, description, messageLink]

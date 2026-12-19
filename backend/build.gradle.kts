@@ -10,6 +10,7 @@ val kotlinVersion = "2.4.21"
 plugins {
     kotlin("jvm") version "2.4.21"
     application
+    id("org.openapi.generator") version "7.28.0"
     id("io.github.ben-manes.versions") version "0.66.0"
 }
 
@@ -32,6 +33,31 @@ repositories {
     mavenCentral()
 }
 
+val botSpec = layout.projectDirectory.file("src/main/openapi/bot-api.yaml")
+val botStubs = layout.buildDirectory.dir("generated/openapi/bot")
+
+openApiValidate {
+    inputSpec.set(botSpec.asFile.absolutePath)
+}
+
+openApiGenerate {
+    generatorName.set("kotlin-server")
+    library.set("ktor")
+    typeMappings.put("string+date-time", "java.time.OffsetDateTime")
+    inputSpec.set(botSpec.asFile.absolutePath)
+    outputDir.set(botStubs)
+    packageName.set("at.rueckgr.rocketchat.archive.bot.generated")
+    configOptions.set(mapOf("delegatePattern" to "true", "featureResources" to "false"))
+    cleanupOutput.set(true)
+}
+
+kotlin.sourceSets.main {
+    kotlin.srcDir(botStubs.map { it.dir("src/main/kotlin") })
+}
+
+tasks.openApiGenerate { dependsOn(tasks.openApiValidate) }
+tasks.compileKotlin { dependsOn(tasks.openApiGenerate) }
+
 sourceSets {
     main {
         resources {
@@ -42,6 +68,8 @@ sourceSets {
 
 dependencies {
     implementation("com.fasterxml.jackson.core:jackson-databind:$jacksonVersion")
+    compileOnly("io.ktor:ktor-server-auth:$ktorVersion")
+    implementation("io.ktor:ktor-server-status-pages:$ktorVersion")
     implementation("io.ktor:ktor-server-netty:$ktorVersion")
     implementation("io.ktor:ktor-server-content-negotiation:$ktorVersion")
     implementation("io.ktor:ktor-serialization-gson:$ktorVersion")
