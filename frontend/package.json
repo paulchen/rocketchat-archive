@@ -20,7 +20,7 @@
     "@angular/platform-browser-dynamic": "^22.3.4",
     "@angular/router": "^22.3.4",
     "@openng/optimus-ui": "^2.2.3",
-    "node-forge": "^1.4.5",
+    "node-forge": "^1.5.0",
     "primeflex": "^4.0.0",
     "rxjs": "~7.8.2",
     "tslib": "^2.9.1",
